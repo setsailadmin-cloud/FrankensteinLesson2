@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frankenstein: Interactive Reading Seminar (Letters I-IV)</title>
+    <!-- Tailwind CSS for rich, modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for sleek iconography -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Merriweather for prose, Inter for UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .prose-font {
+            font-family: 'Merriweather', serif;
+        }
+        /* Custom scrollbars for a premium editorial layout */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+        /* Fade-in animation helper */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col selection:bg-amber-200">
+
+    <!-- Upper Navigation & Progress Bar -->
+    <header class="bg-stone-950 text-white border-b border-stone-800 sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center space-x-2">
+                    <span class="bg-amber-500 text-stone-950 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded">
+                        SetSail Novel Course
+                    </span>
+                    <h1 class="text-sm md:text-base font-semibold tracking-tight prose-font text-stone-100">
+                        Frankenstein Intensive: Letters I–IV
+                    </h1>
+                </div>
+                <!-- Reset Data Button -->
+                <button onclick="resetLessonData()" class="text-stone-400 hover:text-red-400 text-xs flex items-center gap-1 transition-colors" title="Clear your progress and notes">
+                    <i class="fa-solid fa-rotate-left"></i> <span class="hidden sm:inline">Reset Workspace</span>
+                </button>
+            </div>
+
+            <!-- Live Progress Widget -->
+            <div class="flex items-center space-x-4 w-full md:w-auto justify-between md:justify-end">
+                <div class="text-right">
+                    <span class="text-[10px] text-stone-400 block font-medium uppercase tracking-wider">Lesson Progress</span>
+                    <span id="progress-text" class="text-xs font-bold text-amber-400">0% Completed</span>
+                </div>
+                <div class="w-32 md:w-44 bg-stone-800 rounded-full h-2 overflow-hidden border border-stone-700">
+                    <div id="progress-bar" class="bg-amber-500 h-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- LEFT COLUMN: Clean Reading Environment & Text Analyzer (Prose Frame) (lg:col-span-7) -->
+        <div class="lg:col-span-7 flex flex-col bg-white border border-stone-200 rounded-xl shadow-sm overflow-hidden min-h-[500px] md:min-h-[600px]">
+            
+            <!-- Panel Controls -->
+            <div class="bg-stone-50 border-b border-stone-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div id="letter-tabs" class="flex space-x-1 bg-stone-200/60 p-1 rounded-lg">
+                    <!-- Dynamic Tabs Inserted Here -->
+                </div>
+
+                <!-- Text Adjusters -->
+                <div class="flex items-center space-x-2 text-stone-600">
+                    <span class="text-[10px] font-bold uppercase tracking-wider hidden sm:inline">Font Size:</span>
+                    <div class="flex rounded-md border border-stone-200 bg-white shadow-sm overflow-hidden">
+                        <button onclick="setFontSize('sm')" id="btn-size-sm" class="px-2.5 py-1 text-xs font-medium border-r border-stone-200 hover:bg-stone-50 transition-colors">A-</button>
+                        <button onclick="setFontSize('base')" id="btn-size-base" class="px-2.5 py-1 text-xs font-medium border-r border-stone-200 hover:bg-stone-50 transition-colors bg-stone-100 text-stone-900 font-bold">Normal</button>
+                        <button onclick="setFontSize('lg')" id="btn-size-lg" class="px-2.5 py-1 text-xs font-medium hover:bg-stone-50 transition-colors">A+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Highlighter Controls -->
+            <div class="bg-amber-50/40 border-b border-stone-200 px-4 py-2.5 flex items-center justify-between gap-2 overflow-x-auto">
+                <span class="text-[10px] font-bold text-amber-900 uppercase tracking-wider shrink-0 flex items-center gap-1.5">
+                    <i class="fa-solid fa-highlighter text-amber-600"></i>
+                    Highlight Theme:
+                </span>
+                <div id="highlighter-controls" class="flex space-x-1.5 shrink-0">
+                    <button onclick="setHighlightMode('all')" id="hl-all" class="px-2.5 py-1 text-xs font-semibold rounded-full border transition-all bg-stone-850 border-stone-800 text-white shadow-sm">All</button>
+                    <button onclick="setHighlightMode('ambition')" id="hl-ambition" class="px-2.5 py-1 text-xs font-semibold rounded-full border transition-all bg-white border-stone-200 text-stone-600 hover:border-red-300">Gothic Ambition</button>
+                    <button onclick="setHighlightMode('isolation')" id="hl-isolation" class="px-2.5 py-1 text-xs font-semibold rounded-full border transition-all bg-white border-stone-200 text-stone-600 hover:border-blue-300">Narrator Isolation</button>
+                    <button onclick="setHighlightMode('literary')" id="hl-literary" class="px-2.5 py-1 text-xs font-semibold rounded-full border transition-all bg-white border-stone-200 text-stone-600 hover:border-emerald-300">Gothic Allusions</button>
+                </div>
+            </div>
+
+            <!-- Prose Frame Reading Body -->
+            <div class="p-6 sm:p-8 md:p-10 flex-grow overflow-y-auto max-h-[550px] prose-font relative" id="prose-container">
+                <!-- Prose text with clickable entities injected dynamically -->
+            </div>
+
+            <!-- Tooltip Sidebar/Drawer for Mobile & Desktop Context -->
+            <div id="inline-tooltip-box" class="hidden bg-stone-900 text-stone-100 border-t border-stone-800 p-4 animate-fade-in relative">
+                <button onclick="closeTooltip()" class="absolute right-4 top-4 text-stone-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <h4 id="tooltip-title" class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-1">💡 Annotation</h4>
+                <p id="tooltip-text" class="text-xs md:text-sm leading-relaxed text-stone-350 pr-6"></p>
+            </div>
+
+            <!-- Tip Bar -->
+            <div class="bg-stone-50 border-t border-stone-100 px-6 py-3 text-xs text-stone-500 flex justify-between items-center">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    Click highlighted passages for literary context and insights
+                </span>
+                <span class="font-semibold text-stone-400">Shelley's Frankenstein</span>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Intensive Assessment & Analysis Panel (lg:col-span-5) -->
+        <div class="lg:col-span-5 flex flex-col space-y-6">
+            
+            <!-- Panel 1: Categorized Critical Questions -->
+            <div class="bg-white border border-stone-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+                <div class="bg-stone-950 text-white p-4 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-amber-400"></i>
+                            Part I: Literary Quizzes
+                        </h3>
+                        <p class="text-[10px] text-stone-400 mt-0.5">Deep-dive critical thinking questions by concept.</p>
+                    </div>
+                    <span id="quiz-count" class="bg-amber-500/10 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-500/20">0/4 Correct</span>
+                </div>
+
+                <!-- Category Tabs -->
+                <div id="quiz-category-tabs" class="bg-stone-100 border-b border-stone-200 flex overflow-x-auto">
+                    <!-- Interactive category headers dynamically generated -->
+                </div>
+
+                <!-- Dynamic Quiz Question Body -->
+                <div class="p-5 flex-grow min-h-[300px]" id="quiz-container">
+                    <!-- Current Quiz Question and options injected here -->
+                </div>
+            </div>
+
+            <!-- Panel 2: Comparative Reflection Journal -->
+            <div class="bg-white border border-stone-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+                <div class="bg-stone-950 text-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-pen-nib text-amber-400"></i>
+                        Part II: Reflection Journal
+                    </h3>
+                    <p class="text-[10px] text-stone-400 mt-0.5">Synthesize themes. Write to unlock model analyses.</p>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    <!-- Reflection Prompt 1 -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-stone-700 block leading-relaxed">
+                            1. In Letter II, Walton states: "I shall commit my thoughts to paper... but that is a poor medium." Analyze the psychological conflict between letters and finding an physical companion.
+                        </label>
+                        <textarea
+                            id="journal-framing"
+                            oninput="onJournalInput('framing')"
+                            placeholder="Write your analysis here (at least 30 characters to unlock model rubrics)..."
+                            class="w-full p-3 border border-stone-300 rounded-lg text-xs prose-font h-24 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none"
+                        ></textarea>
+                        
+                        <div class="flex justify-between items-center pt-1">
+                            <span id="journal-counter-framing" class="text-[10px] text-stone-400">0 characters</span>
+                            <button
+                                id="btn-rubric-framing"
+                                onclick="toggleRubric('framing')"
+                                disabled
+                                class="text-[10px] font-bold px-3 py-1 rounded transition-all bg-stone-100 text-stone-400 cursor-not-allowed"
+                            >
+                                Reveal Rubric & Model
+                            </button>
+                        </div>
+
+                        <div id="rubric-box-framing" class="hidden bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 text-xs animate-fade-in">
+                            <h5 class="font-bold text-amber-950 mb-1.5 flex items-center gap-1.5">
+                                <i class="fa-solid fa-star text-amber-600"></i> Rubric Criteria:
+                            </h5>
+                            <ul class="list-disc pl-4 space-y-1 text-stone-700 mb-3">
+                                <li><strong>Epistolary Limits:</strong> Emphasizes Walton's unidirectional connection vs. immediate social "mirroring".</li>
+                                <li><strong>Isolation:</strong> Connects to his hubristic standard for what an "intellectual peer" must be.</li>
+                            </ul>
+                            <p class="text-[11px] bg-white p-2.5 rounded border border-amber-200 text-stone-800 leading-relaxed italic">
+                                <strong>Model Answer:</strong> "Walton's dialogue with his sister highlights his extreme internal exile. Although he records details, he feels the epistolary form is a poor medium because it lacks immediate intellectual reciprocity. He desires an intellectual mirror to validate his thoughts, laying the psychological framework for Victor Frankenstein's initial validation seeking."
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Reflection Prompt 2 -->
+                    <div class="space-y-2 border-t border-stone-100 pt-4">
+                        <label class="text-xs font-bold text-stone-700 block leading-relaxed">
+                            2. Contrast the physical descriptions of the 'Gigantic Being' seen first, versus the weak 'European Stranger' (Victor) pulled aboard the next day.
+                        </label>
+                        <textarea
+                            id="journal-contrast"
+                            oninput="onJournalInput('contrast')"
+                            placeholder="Explore differences in environment, bodily status, and thematic significance..."
+                            class="w-full p-3 border border-stone-300 rounded-lg text-xs prose-font h-24 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none"
+                        ></textarea>
+                        
+                        <div class="flex justify-between items-center pt-1">
+                            <span id="journal-counter-contrast" class="text-[10px] text-stone-400">0 characters</span>
+                            <button
+                                id="btn-rubric-contrast"
+                                onclick="toggleRubric('contrast')"
+                                disabled
+                                class="text-[10px] font-bold px-3 py-1 rounded transition-all bg-stone-100 text-stone-400 cursor-not-allowed"
+                            >
+                                Reveal Rubric & Model
+                            </button>
+                        </div>
+
+                        <div id="rubric-box-contrast" class="hidden bg-amber-50/60 border border-amber-200 rounded-lg p-3.5 text-xs animate-fade-in">
+                            <h5 class="font-bold text-amber-950 mb-1.5 flex items-center gap-1.5">
+                                <i class="fa-solid fa-star text-amber-600"></i> Rubric Criteria:
+                            </h5>
+                            <ul class="list-disc pl-4 space-y-1 text-stone-700 mb-3">
+                                <li><strong>Physical Irony:</strong> Creation is massive, naturally adaptive, thriving in the extreme Sublime. Creator is dying, frozen, and fragile.</li>
+                                <li><strong>Cultural Context:</strong> The "savage" vs. "European" comparison, noting Shelley's critique of scientific hubris.</li>
+                            </ul>
+                            <p class="text-[11px] bg-white p-2.5 rounded border border-amber-200 text-stone-800 leading-relaxed italic">
+                                <strong>Model Answer:</strong> "The physical contrast is deep with symbolic irony. The Monster easily traverses the desolate Arctic sublime—a biome hostile to standard mortals—showing superhuman vitality and proximity to untamed nature. Victor, the 'European civilizer', is literally reduced to freezing bone, demonstrating that unmoderated intellectual pursuits freeze and destroy human resilience."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 3: Active Margins & Custom Seminar Notes -->
+            <div class="bg-white border border-stone-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+                <div class="bg-stone-950 text-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-book-bookmark text-amber-400"></i>
+                        Part III: Active Margins & Seminar Notes
+                    </h3>
+                    <p class="text-[10px] text-stone-400 mt-0.5">Record notes that persist automatically to your local browser storage.</p>
+                </div>
+
+                <div class="p-5">
+                    <form onsubmit="addNote(event)" class="flex gap-2 mb-4">
+                        <input
+                            type="text"
+                            id="note-input"
+                            placeholder="Write an observation, motif, or question..."
+                            class="flex-grow p-2.5 border border-stone-300 rounded-lg text-xs focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none"
+                            required
+                        />
+                        <button
+                            type="submit"
+                            class="bg-stone-800 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-stone-700 transition-colors shrink-0"
+                        >
+                            Pin Note
+                        </button>
+                    </form>
+
+                    <!-- Notes Container -->
+                    <div id="notes-container" class="space-y-2 max-h-48 overflow-y-auto">
+                        <!-- Notes injected here -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-950 text-stone-400 text-xs py-8 border-t border-stone-800 text-center mt-auto">
+        <p class="prose-font text-stone-350 font-semibold mb-2">Interactive Frankenstein Seminar Workstation</p>
+        <p class="max-w-md mx-auto px-4 text-[11px] text-stone-500 leading-relaxed">Designed for intensive reading modules, contextualizing Mary Shelley's prose on Gothic science and Romantic isolation.</p>
+    </footer>
+
+    <script>
+        // Structured Letters Data with Embedded Annotations
+        const lettersData = [
+            {
+                id: "letter-1",
+                title: "Letter I",
+                meta: "To Mrs. Saville, England. St. Petersburgh, Dec. 11th, 17—",
+                text: [
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil " },
+                            { text: "forebodings", tooltip: "Foreboding: A feeling of evil or misfortune to come; an ominous sign.", type: "vocabulary" },
+                            { text: ". I arrived here yesterday, and my first task is to assure my dear sister of my welfare and increasing confidence in the success of my undertaking." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "I am already far north of London, and as I walk in the streets of Petersburgh, I feel a cold northern breeze play upon my cheeks, which invigorates my spirits and fills me with delight. Do you understand this feeling? This breeze, which has travelled from the regions towards which I am advancing, gives me a foretaste of those icy climes. Inspirited by this wind of promise, my daydreams become more " },
+                            { text: "fervent", tooltip: "Fervent: Having or displaying a passionate intensity.", type: "vocabulary" },
+                            { text: " and vivid. I try in vain to be persuaded that the pole is the seat of frost and " },
+                            { text: "desolation", tooltip: "Desolation: A state of complete emptiness, loneliness, or destruction.", type: "vocabulary" },
+                            { text: "; it ever presents itself to my imagination as the region of beauty and delight. There, Margaret, the " },
+                            { text: "sun is forever visible", tooltip: "Symbol of the Enlightenment: The 'eternal light' represents the pure pursuit of scientific reason, knowledge, and discovery, blind to its eventual hazards.", type: "thematic", category: "ambition" },
+                            { text: ", its broad disk just skirting the horizon and diffusing a perpetual splendour." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "What may not be expected in a country of eternal light? I may there discover the wondrous power which attracts the needle and may regulate a thousand " },
+                            { text: "celestial", tooltip: "Celestial: Relating to the sky, outer space, or the divine heavens.", type: "vocabulary" },
+                            { text: " observations that require only this voyage to render their seeming eccentricities consistent forever. I shall " },
+                            { text: "satiate my ardent curiosity", tooltip: "Unchecked Ambition: Walton's thirst to conquer the secrets of nature parallels Victor Frankenstein's initial hubris.", type: "thematic", category: "ambition" },
+                            { text: " with the sight of a part of the world never before visited, and may tread a land never before imprinted by the foot of man. These are my enticements, and they are sufficient to conquer all fear of danger or death..." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "letter-2",
+                title: "Letter II",
+                meta: "To Mrs. Saville, England. Archangel, March 28th, 17—",
+                text: [
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "How slowly the time passes here, encompassed as I am by frost and snow! Yet a step is taken for my enterprise. I have hired a vessel and am occupied in collecting my mariners..." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "But " },
+                            { text: "I have one want which I have never yet been able to satisfy", tooltip: "Deep Isolation: Walton feels intellectually and emotionally marooned amidst his uneducated crew.", type: "thematic", category: "isolation" },
+                            { text: ", and the absence of the object of which I now feel as a most severe evil. " },
+                            { text: "I have no friend", tooltip: "Walton's Selective Loneliness: He seeks a high-status intellectual copy of himself, showing a subtle aristocratic or academic elitism.", type: "thematic", category: "isolation" },
+                            { text: ", Margaret: when I am glowing with the enthusiasm of success, there will be none to participate in my joy; if I am assailed by disappointment, no one will endeavour to sustain me in dejection. I shall commit my thoughts to paper, it is true; but that is a poor medium for the communication of the feeling I keep, when I require a sympathy with an intellect equal to my own..." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "I shall commit my thoughts to paper, but I shall kill no albatross. Therefore do not be uneasy with respect to my safety, or if I should return to you as worn and woeful as the " },
+                            { text: "Ancient Mariner", tooltip: "Allusion to Coleridge's Poem: The Ancient Mariner was cursed for killing an albatross (a sin against nature). Walton naively promises he won't violate nature, yet he unwittingly invites the ultimate transgressor (Victor) onto his ship.", type: "literary" },
+                            { text: ". You will smile at my allusion, but I will disclose a secret. I have often attributed my attachment to, my passionate enthusiasm for, the dangerous mysteries of ocean to that production of the most imaginative of modern poets..." }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "letter-3",
+                title: "Letter III",
+                meta: "To Mrs. Saville, England. July 7th, 17—",
+                text: [
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "My dear Sister, I write you these few lines in haste, to say that I am safe—and well advanced on my voyage. This letter will reach England by a merchantman now on its homeward voyage from Archangel; more fortunate than I, who may not see my native land, perhaps, for many years. I am, however, in good spirits. My men are bold, and apparently firm of purpose, nor do the floating sheets of ice that continually pass us, indicating the dangers of the journey, dismay them..." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "But success shall crown my endeavours. " },
+                            { text: "What can stop the determined heart and resolved will of man?", tooltip: "Scientific Hubris: The core thematic statement of the scientific age. Man believes his will can triumph over natural forces.", type: "thematic", category: "ambition" },
+                            { text: " My swelling heart involuntarily pours itself out thus. But I must finish. Heaven bless my beloved sister!" }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "letter-4",
+                title: "Letter IV",
+                meta: "To Mrs. Saville, England. August 5th, 17—",
+                text: [
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "So strange an accident has happened to us that I cannot forbear recording it, although it is very probable that you will see me before these papers can come into your possession." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "Last Monday (July 31st) we were nearly surrounded by ice, which closed in the ship on all sides... About two o'clock the mist cleared away, and we beheld, stretched out in every direction, vast and irregular plains of ice, which seemed to have no bound. We perceived a low carriage, fixed on a sledge and drawn by dogs, pass on towards the north, at the distance of half a mile; " },
+                            { text: "a being which had the shape of a man, but apparently of gigantic stature", tooltip: "First Monster Sighting: The monster is traveling north, fleeing his creator, physically surviving the sublime icy expanse.", type: "literary" },
+                            { text: ", sat in the sledge and guided the dogs. We watched the rapid progress of the traveller with our telescopes until he was lost among the distant inequalities of the ice." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "This appearance excited our unqualified wonder... Only two hours after, we found a second sledge floating on an ice-field, carrying a man in a state of utter exhaustion. It was not, as the other traveller seemed to be, a savage inhabitant of some undiscovered island, but a European." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "I have found a man who, before his spirit had been broken by misery, I should have been happy to have possessed as the brother of my heart..." }
+                        ]
+                    },
+                    {
+                        type: "paragraph",
+                        content: [
+                            { text: "The stranger once said: " },
+                            { text: "“Unhappy man! Do you share my madness? Have you drunk also of the intoxicating draught? Hear me; let me reveal my tale, and you will dash the cup from your lips!”", tooltip: "Victor's Warning (The Frame Narrative): Victor realizes Walton is walking the exact same self-destructive path of blind ambition.", type: "thematic", category: "ambition" },
+                            { text: " ... Thus, Margaret, the stranger will begin his narrative tomorrow. I have decided to write it down, word for word, as he speaks it." }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Critical Analysis Questions Data
+        const interactiveQuestions = [
+            {
+                id: "q1",
+                category: "Narrative Voice",
+                shortCategory: "Narrative",
+                question: "What is the primary rhetorical and structural function of Mary Shelley starting the novel as an epistolary frame narrative through Captain Robert Walton's letters?",
+                options: [
+                    { text: "To delay the supernatural elements of the story so that conservative 19th-century publishers wouldn't censor her.", isCorrect: false, rationale: "Publishers in the Gothic era embraced supernatural details; the framing served higher psychological and structural purposes." },
+                    { text: "To build a layered 'nesting doll' perspective that mirrors Walton's and Victor's matching psychological profiles, preconditioning the reader to view Victor's tale as an intimate warning.", isCorrect: true, rationale: "Correct! The parallel setup of Walton's ambition, his desire for companionship, and his scientific curiosity directly mirrors Victor's history, highlighting the double structure of the protagonists." },
+                    { text: "To guarantee that the story is read with scientific objectivity by utilizing a naval captain's logbook as absolute proof.", isCorrect: false, rationale: "Walton is deeply emotional, highly Romantic, and clearly biased, making him a compellingly subjective narrator rather than an objective, scientific documenter." },
+                    { text: "To represent the views of the common working class of sailors and ship captains who represent modern science.", isCorrect: false, rationale: "Walton actively distinguishes himself from his uneducated crew, revealing an elitist intellectual distance from the working-class mariners." }
+                ],
+                hint: "Consider how Walton's motivations and longing for an intellectual 'brother' prepare the reader to receive Victor Frankenstein."
+            },
+            {
+                id: "q2",
+                category: "Enlightenment vs Romanticism",
+                shortCategory: "Enlightenment",
+                question: "In Letter I, Walton describes the North Pole as a 'country of eternal light' and a 'region of beauty.' In Gothic literature, how does this choice of imagery function symbolically?",
+                options: [
+                    { text: "It reflects an uncritical embrace of Enlightenment optimism, where light represents unlimited, safe, and positive rational exploration.", isCorrect: false, rationale: "While it references Enlightenment ideals, the setting's harsh, frozen nature exposes the extreme danger of this pure light, undermining uncritical optimism." },
+                    { text: "It mocks scientific progress as entirely useless and advocates for a return to medieval theology.", isCorrect: false, rationale: "Shelley does not promote simple medievalism, but rather warning limits on experimental modern sciences." },
+                    { text: "It establishes the scientific 'light' of absolute, unmediated knowledge as a deceptive beacon that draws ambitious men into freezing, isolating, and ultimately fatal environments.", isCorrect: true, rationale: "Correct! The 'eternal light' of the Arctic is an oxymoron; it is extremely cold, deadly, and isolating—symbolizing that the blind pursuit of ultimate cosmic truths freezes human warmth and empathy." },
+                    { text: "It acts as a literal geographical prediction of the warm tropical climates that 18th-century geographers believed were at the poles.", isCorrect: false, rationale: "Though there was a historical myth of an open polar sea, Shelley's focus remains on the psychological and symbolic danger of the landscape." }
+                ],
+                hint: "Think about what happens to people when they are exposed to unfiltered, burning light or freezing temperatures in pursuit of 'truths.'"
+            },
+            {
+                id: "q3",
+                category: "Isolation",
+                shortCategory: "Isolation",
+                question: "In Letter II, Walton laments: 'I have no friend... when I am glowing with the enthusiasm of success, there will be none to participate in my joy.' What does this reveal about his psychological state?",
+                options: [
+                    { text: "He lacks confidence in his mission and wants someone to take over command of the ship.", isCorrect: false, rationale: "Walton is incredibly stubborn and determined; he is not seeking a substitute leader, but an intellectual companion." },
+                    { text: "He displays an intellectual and class-based elitism, refusing to find comfort in his crew members because they lack his refined vocabulary and literary sensitivities.", isCorrect: true, rationale: "Correct! Despite having dozens of men on board, he feels completely isolated because he views the uneducated crew as intellectually inferior, revealing his selective demand for a mirror-like peer." },
+                    { text: "He is expressing fear that his crew is planning a coordinated mutiny in the frozen ocean.", isCorrect: false, rationale: "Walton actually praises his crew as bold, steadfast, and professional. His isolation is self-imposed and cultural, not a fear of physical rebellion." },
+                    { text: "He suffers from extreme social mutism that stops him from uttering simple instructions to his officers.", isCorrect: false, rationale: "Walton speaks freely with his crew and manages the vessel successfully; his isolation is deeply philosophical and intellectual." }
+                ],
+                hint: "Consider Walton's high self-regard and his standard for what constitutes an 'intellect equal' to his own."
+            },
+            {
+                id: "q4",
+                category: "Intertextual Allusions",
+                shortCategory: "Allusions",
+                question: "Walton writes, 'I shall commit my thoughts to paper, but I shall kill no albatross.' What is the layered irony behind this allusion to Samuel Taylor Coleridge's 'Rime of the Ancient Mariner'?",
+                options: [
+                    { text: "He actually does kill an albatross immediately after sending the letter to Mrs. Saville.", isCorrect: false, rationale: "No literal albatross is killed in the text of Frankenstein." },
+                    { text: "By promising not to sin against nature, Walton believes he is safe, but by welcoming Victor on board, he brings the very archetype of the cursed, nature-defying Mariner directly into his ship.", isCorrect: true, rationale: "Correct! Walton believes his journey is pure, but his sympathy for the ambitious, nature-defying Victor Frankenstein ensures that the cursed mariner's dark narrative is welcomed into his space." },
+                    { text: "Coleridge's poem had not actually been published when the letters were set, showing an anachronism.", isCorrect: false, rationale: "The poem was published in 1798. While the exact date of Frankenstein's letters is '17—', Shelley uses this allusion purposely to enrich the Gothic atmosphere for her contemporary readers." },
+                    { text: "It shows that Walton does not respect literature and thinks Coleridge's warnings are childish.", isCorrect: false, rationale: "Walton expresses profound respect for poets, stating that they 'entranced his soul' and inspired his own childhood dream of becoming a writer." }
+                ],
+                hint: "Think about who Victor Frankenstein is and how he behaves when he is hauled aboard Walton's vessel."
+            }
+        ];
+
+        // Application State Management
+        let state = {
+            selectedLetter: "letter-1",
+            activeCategory: "Narrative Voice",
+            highlightMode: "all",
+            fontSize: "base",
+            checkedAnswers: {}, // Format: { qId: { index: 0, checked: true } }
+            journalResponses: {
+                framing: "",
+                contrast: ""
+            },
+            showRubric: {
+                framing: false,
+                contrast: false
+            },
+            notes: []
+        };
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            loadSavedState();
+            renderLetterTabs();
+            renderLetterContent();
+            renderQuizCategories();
+            renderQuizContent();
+            renderNotes();
+            updateProgress();
+            
+            // Textarea states on load
+            document.getElementById('journal-framing').value = state.journalResponses.framing;
+            document.getElementById('journal-contrast').value = state.journalResponses.contrast;
+            onJournalInput('framing');
+            onJournalInput('contrast');
+        };
+
+        // LocalStorage Helpers
+        function saveState() {
+            localStorage.setItem("frankenstein_seminar_state", JSON.stringify(state));
+        }
+
+        function loadSavedState() {
+            const saved = localStorage.getItem("frankenstein_seminar_state");
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    // Merge parsed state back to maintain structure
+                    state = { ...state, ...parsed };
+                } catch (e) {
+                    console.error("Failed to parse stored state: ", e);
+                }
+            }
+        }
+
+        function resetLessonData() {
+            if (confirm("Are you sure you want to reset all your answers, reflection notes, and margin markers?")) {
+                localStorage.removeItem("frankenstein_seminar_state");
+                state = {
+                    selectedLetter: "letter-1",
+                    activeCategory: "Narrative Voice",
+                    highlightMode: "all",
+                    fontSize: "base",
+                    checkedAnswers: {},
+                    journalResponses: { framing: "", contrast: "" },
+                    showRubric: { framing: false, contrast: false },
+                    notes: []
+                };
+                location.reload();
+            }
+        }
+
+        // Render Letter Tabs
+        function renderLetterTabs() {
+            const tabsContainer = document.getElementById("letter-tabs");
+            tabsContainer.innerHTML = lettersData.map(letter => `
+                <button
+                    onclick="setSelectedLetter('${letter.id}')"
+                    class="px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+                        state.selectedLetter === letter.id 
+                            ? 'bg-white text-stone-900 shadow-sm font-bold' 
+                            : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200'
+                    }"
+                >
+                    ${letter.title}
+                </button>
+            `).join('');
+        }
+
+        function setSelectedLetter(id) {
+            state.selectedLetter = id;
+            saveState();
+            renderLetterTabs();
+            renderLetterContent();
+            closeTooltip();
+        }
+
+        // Render Letter Body with Interactive Highlighter classes
+        function renderLetterContent() {
+            const container = document.getElementById("prose-container");
+            const letter = lettersData.find(l => l.id === state.selectedLetter);
+            
+            if (!letter) return;
+
+            let html = `
+                <div class="animate-fade-in">
+                    <div class="mb-6 border-b border-stone-100 pb-4">
+                        <h2 class="text-3xl font-bold tracking-tight text-stone-900 mb-1 prose-font">${letter.title}</h2>
+                        <p class="text-[11px] font-bold text-stone-400 tracking-widest uppercase italic">${letter.meta}</p>
+                    </div>
+                    <div id="prose-text-wrapper" class="text-stone-800 leading-relaxed space-y-6 ${
+                        state.fontSize === 'sm' ? 'text-sm' : state.fontSize === 'lg' ? 'text-xl' : 'text-base'
+                    }">
+            `;
+
+            letter.text.forEach(paragraph => {
+                html += `<p class="mb-4">`;
+                paragraph.content.forEach(segment => {
+                    const isVocabulary = segment.type === "vocabulary";
+                    const isThematic = segment.type === "thematic";
+                    const isLiterary = segment.type === "literary";
+
+                    // Determine active highlights based on highlightMode
+                    let isActive = false;
+                    if (state.highlightMode === "all") {
+                        isActive = true;
+                    } else if (state.highlightMode === "ambition" && segment.category === "ambition") {
+                        isActive = true;
+                    } else if (state.highlightMode === "isolation" && segment.category === "isolation") {
+                        isActive = true;
+                    } else if (state.highlightMode === "literary" && isLiterary) {
+                        isActive = true;
+                    }
+
+                    let highlightClass = "";
+                    if (isActive) {
+                        if (isVocabulary) {
+                            highlightClass = "underline decoration-amber-500 decoration-2 underline-offset-4 cursor-pointer hover:bg-amber-50/80 transition-all rounded px-0.5";
+                        } else if (isThematic && segment.category === "ambition") {
+                            highlightClass = "bg-red-50 text-red-950 px-1 py-0.5 rounded border-b-2 border-red-300 cursor-pointer hover:bg-red-100/85 transition-all";
+                        } else if (isThematic && segment.category === "isolation") {
+                            highlightClass = "bg-blue-50 text-blue-950 px-1 py-0.5 rounded border-b-2 border-blue-300 cursor-pointer hover:bg-blue-100/85 transition-all";
+                        } else if (isLiterary) {
+                            highlightClass = "bg-emerald-50 text-emerald-950 px-1 py-0.5 rounded border-b-2 border-emerald-300 cursor-pointer hover:bg-emerald-100/85 transition-all";
+                        }
+                    }
+
+                    if (segment.tooltip) {
+                        // Escape single quotes for HTML attributes
+                        const escapedTooltip = segment.tooltip.replace(/'/g, "\\'");
+                        const escapedText = segment.text.replace(/'/g, "\\'");
+                        let badgeType = isVocabulary ? "📖 Vocabulary Study" : isThematic ? "💡 Crucial Theme" : "✨ Literary Motif";
+                        
+                        html += `
+                            <span 
+                                onclick="showTooltip('${badgeType}', '${escapedText}', '${escapedTooltip}')"
+                                class="${highlightClass} font-medium inline"
+                            >${segment.text}</span>`;
+                    } else {
+                        html += `<span>${segment.text}</span>`;
+                    }
+                });
+                html += `</p>`;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        // Adjust Font Sizes
+        function setFontSize(size) {
+            state.fontSize = size;
+            saveState();
+            
+            // Adjust styles
+            ["sm", "base", "lg"].forEach(s => {
+                const btn = document.getElementById(`btn-size-${s}`);
+                if (s === size) {
+                    btn.classList.add("bg-stone-100", "text-stone-900", "font-bold");
+                } else {
+                    btn.classList.remove("bg-stone-100", "text-stone-900", "font-bold");
+                }
+            });
+            renderLetterContent();
+        }
+
+        // Highlight Modes Setup
+        function setHighlightMode(mode) {
+            state.highlightMode = mode;
+            saveState();
+
+            // Set button focus styles
+            ["all", "ambition", "isolation", "literary"].forEach(m => {
+                const btn = document.getElementById(`hl-${m}`);
+                if (m === mode) {
+                    btn.className = "px-2.5 py-1 text-xs font-semibold rounded-full border transition-all bg-stone-900 border-stone-900 text-white shadow-sm";
+                } else {
+                    // Reset to standard neutral state matching category colors
+                    let borderClass = "border-stone-200 text-stone-600 hover:border-stone-400";
+                    if (m === "ambition") borderClass = "border-stone-200 text-stone-600 hover:border-red-300 hover:bg-red-50/40";
+                    if (m === "isolation") borderClass = "border-stone-200 text-stone-600 hover:border-blue-300 hover:bg-blue-50/40";
+                    if (m === "literary") borderClass = "border-stone-200 text-stone-600 hover:border-emerald-300 hover:bg-emerald-50/40";
+                    btn.className = `px-2.5 py-1 text-xs font-semibold rounded-full border transition-all bg-white ${borderClass}`;
+                }
+            });
+
+            renderLetterContent();
+        }
+
+        // Show Tooltip Detail box
+        function showTooltip(badge, term, text) {
+            const box = document.getElementById("inline-tooltip-box");
+            const titleElem = document.getElementById("tooltip-title");
+            const textElem = document.getElementById("tooltip-text");
+
+            titleElem.innerHTML = `<span class="text-amber-500 font-bold">${badge}</span>: <span class="text-stone-200 italic font-medium">"${term}"</span>`;
+            textElem.innerText = text;
+            
+            box.classList.remove("hidden");
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeTooltip() {
+            document.getElementById("inline-tooltip-box").classList.add("hidden");
+        }
+
+        // Quiz Header Category Selection Setup
+        function renderQuizCategories() {
+            const container = document.getElementById("quiz-category-tabs");
+            const categories = Array.from(new Set(interactiveQuestions.map(q => q.category)));
+            
+            container.innerHTML = categories.map(cat => {
+                const matchingQuest = interactiveQuestions.find(q => q.category === cat);
+                return `
+                    <button
+                        onclick="setQuizCategory('${cat}')"
+                        class="px-4 py-2 text-xs font-bold whitespace-nowrap border-b-2 transition-all shrink-0 ${
+                            state.activeCategory === cat 
+                                ? 'border-amber-500 bg-white text-stone-900' 
+                                : 'border-transparent text-stone-500 hover:text-stone-900 hover:bg-stone-50'
+                        }"
+                    >
+                        ${matchingQuest.shortCategory}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setQuizCategory(cat) {
+            state.activeCategory = cat;
+            saveState();
+            renderQuizCategories();
+            renderQuizContent();
+        }
+
+        // Quiz Question Render
+        function renderQuizContent() {
+            const container = document.getElementById("quiz-container");
+            const question = interactiveQuestions.find(q => q.category === state.activeCategory);
+
+            if (!question) return;
+
+            const userAns = state.checkedAnswers[question.id];
+            const hasAnswered = !!userAns;
+
+            let html = `
+                <div class="animate-fade-in">
+                    <h4 class="text-xs font-bold text-stone-500 uppercase tracking-widest mb-1.5">${question.category}</h4>
+                    <h5 class="text-sm font-bold text-stone-900 leading-snug mb-4">${question.question}</h5>
+                    <div class="space-y-2.5 mb-4">
+            `;
+
+            question.options.forEach((option, idx) => {
+                const isSelected = userAns?.index === idx;
+                let optionStyle = "border-stone-200 hover:border-stone-400 hover:bg-stone-50 bg-white text-stone-800";
+                let badgeStyle = "bg-stone-100 border-stone-300 text-stone-600";
+
+                if (hasAnswered) {
+                    if (option.isCorrect) {
+                        optionStyle = "border-emerald-500 bg-emerald-50/60 text-emerald-950 font-medium";
+                        badgeStyle = "bg-emerald-500 border-emerald-500 text-white";
+                    } else if (isSelected && !option.isCorrect) {
+                        optionStyle = "border-red-500 bg-red-50/60 text-red-950";
+                        badgeStyle = "bg-red-500 border-red-500 text-white";
+                    } else {
+                        optionStyle = "border-stone-100 opacity-60 text-stone-500 bg-white";
+                        badgeStyle = "bg-stone-100 border-stone-200 text-stone-400";
+                    }
+                } else if (isSelected) {
+                    optionStyle = "border-amber-500 bg-amber-50/20 ring-1 ring-amber-500 text-stone-900";
+                    badgeStyle = "bg-amber-500 border-amber-500 text-stone-950";
+                }
+
+                html += `
+                    <button
+                        onclick="selectQuizOption('${question.id}', ${idx})"
+                        ${hasAnswered ? 'disabled' : ''}
+                        class="w-full text-left p-3.5 text-xs rounded-lg border transition-all flex items-start space-x-3 leading-relaxed ${optionStyle}"
+                    >
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border text-[10px] font-bold ${badgeStyle}">
+                            ${String.fromCharCode(65 + idx)}
+                        </span>
+                        <span>${option.text}</span>
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+
+            // Prompt hint if not answered
+            if (!hasAnswered) {
+                html += `
+                    <div class="p-3 rounded-lg text-[11px] leading-relaxed border bg-stone-50 border-stone-200 text-stone-600 flex gap-2">
+                        <span>💡</span>
+                        <p><span class="font-bold">Prompt:</span> ${question.hint}</p>
+                    </div>
+                `;
+            } else {
+                // Rationale display once selected
+                const isUserCorrect = question.options[userAns.index].isCorrect;
+                html += `
+                    <div class="p-4 rounded-lg text-xs leading-relaxed border animate-fade-in ${
+                        isUserCorrect 
+                            ? 'bg-emerald-50/40 border-emerald-200 text-emerald-950' 
+                            : 'bg-red-50/40 border-red-200 text-red-950'
+                    }">
+                        <div class="font-bold flex items-center gap-1.5 mb-1 text-sm">
+                            ${isUserCorrect 
+                                ? '<i class="fa-solid fa-circle-check text-emerald-600"></i> Exceptional Analysis' 
+                                : '<i class="fa-solid fa-circle-xmark text-red-600"></i> Incorrect Analytical Path'
+                            }
+                        </div>
+                        <p class="mb-1 text-[11px] text-stone-700">${question.options[userAns.index].rationale}</p>
+                        <span class="text-[10px] text-stone-400 block mt-2">Selected Choice: ${String.fromCharCode(65 + userAns.index)}</span>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function selectQuizOption(qId, optIdx) {
+            state.checkedAnswers[qId] = { index: optIdx, checked: true };
+            saveState();
+            renderQuizContent();
+            updateProgress();
+        }
+
+        // Reflection Journal Character Counters and Controls
+        function onJournalInput(field) {
+            const input = document.getElementById(`journal-${field}`).value;
+            state.journalResponses[field] = input;
+            saveState();
+
+            // Word/Char count updates
+            const length = input.trim().length;
+            const counter = document.getElementById(`journal-counter-${field}`);
+            counter.innerText = `${length} characters`;
+
+            const btn = document.getElementById(`btn-rubric-${field}`);
+            if (length >= 30) {
+                btn.disabled = false;
+                btn.className = "text-[10px] font-bold px-3 py-1 rounded transition-all bg-amber-500 text-stone-950 hover:bg-amber-400 shadow-sm cursor-pointer";
+            } else {
+                btn.disabled = true;
+                btn.className = "text-[10px] font-bold px-3 py-1 rounded transition-all bg-stone-100 text-stone-400 cursor-not-allowed";
+                
+                // Keep rubric closed if response gets deleted
+                state.showRubric[field] = false;
+                document.getElementById(`rubric-box-${field}`).classList.add("hidden");
+                btn.innerText = "Reveal Rubric & Model";
+            }
+            updateProgress();
+        }
+
+        function toggleRubric(field) {
+            state.showRubric[field] = !state.showRubric[field];
+            saveState();
+
+            const box = document.getElementById(`rubric-box-${field}`);
+            const btn = document.getElementById(`btn-rubric-${field}`);
+
+            if (state.showRubric[field]) {
+                box.classList.remove("hidden");
+                btn.innerText = "Hide Model Answer";
+                box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                box.classList.add("hidden");
+                btn.innerText = "Reveal Rubric & Model";
+            }
+            updateProgress();
+        }
+
+        // Seminar Margin Notes Operations
+        function renderNotes() {
+            const container = document.getElementById("notes-container");
+            
+            if (state.notes.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 border border-dashed border-stone-200 rounded-lg">
+                        <p class="text-xs text-stone-400 italic">No margin notes pinned yet. Capture your insights here!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.notes.map(note => `
+                <div class="bg-stone-50 border border-stone-200 p-3 rounded-lg text-xs flex justify-between items-start gap-3 animate-fade-in">
+                    <div>
+                        <span class="text-[9px] text-stone-400 font-bold block mb-0.5">${note.timestamp}</span>
+                        <p class="text-stone-700 leading-relaxed font-medium prose-font text-stone-850">${note.text}</p>
+                    </div>
+                    <button
+                        onclick="deleteNote(${note.id})"
+                        class="text-stone-400 hover:text-red-600 transition-colors shrink-0 p-1"
+                        title="Delete note"
+                    >
+                        <i class="fa-regular fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addNote(event) {
+            event.preventDefault();
+            const input = document.getElementById("note-input");
+            const val = input.value.trim();
+
+            if (!val) return;
+
+            const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.notes.unshift({
+                id: Date.now(),
+                text: val,
+                timestamp: timeString
+            });
+
+            saveState();
+            input.value = "";
+            renderNotes();
+        }
+
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            saveState();
+            renderNotes();
+        }
+
+        // Overall Interactive Lesson Progress Calculation
+        function updateProgress() {
+            const totalQuizzes = interactiveQuestions.length;
+            const answeredQuizzes = Object.keys(state.checkedAnswers).length;
+            
+            let correctQuizCount = 0;
+            interactiveQuestions.forEach(q => {
+                const ans = state.checkedAnswers[q.id];
+                if (ans && q.options[ans.index].isCorrect) {
+                    correctQuizCount++;
+                }
+            });
+
+            // Calculate Journal Completion percentage (30+ characters and rubric revealed is high achievement)
+            let journalScore = 0;
+            if (state.journalResponses.framing.trim().length >= 30) journalScore += 0.5;
+            if (state.journalResponses.contrast.trim().length >= 30) journalScore += 0.5;
+
+            // Total Progress Score
+            const quizContribution = (answeredQuizzes / totalQuizzes) * 50; // Quizzes weight 50%
+            const journalContribution = journalScore * 50;                 // Reflections weight 50%
+            const progressPct = Math.round(quizContribution + journalContribution);
+
+            // Update DOM Elements
+            document.getElementById("quiz-count").innerText = `${correctQuizCount}/${totalQuizzes} Correct`;
+            document.getElementById("progress-text").innerText = `${progressPct}% Completed`;
+            document.getElementById("progress-bar").style.width = `${progressPct}%`;
+        }
+    </script>
+</body>
+</html>
